@@ -104,6 +104,8 @@ class Activity(MWRAPBase):
         user_id: int = None,
         project_id: int = None,
         task_id: int = None,
+        ids: list = None,
+        updated_after: datetime.date = None,
         sort_by: str = None,
         sort_order: str = 'asc',
         page: int = 1,
@@ -116,6 +118,8 @@ class Activity(MWRAPBase):
         :param user_id: User Id the activity belongs to (default ``None``)
         :param project_id: Id of the project the activity belongs to (default ``None``)
         :param task_id: Id of the task the activity belongs to (default ``None``)
+        :param ids: List of IDs to filter (default ``None``)
+        :param updated_after: Only items updated after this ISO8601 formatted date (default ``None``)
         :param sort_by: Field to sort results by (default ``None``)
         :param sort_order: asc or desc (default ``"asc"``)
         :param page: Page number (default 1)
@@ -125,6 +129,8 @@ class Activity(MWRAPBase):
         :type user_id: int
         :type project_id: int
         :type task_id: int
+        :type ids: list
+        :type updated_after: datetime.date, str
         :type sort_by: str
         :type sort_order: str
         :type page: int
@@ -156,6 +162,9 @@ class Activity(MWRAPBase):
         ):
             if value is not None:
                 params[key] = value
+
+        global_params = self._handle_global_filters(ids, updated_after)
+        params.update(global_params)
 
         if sort_by is not None:
             params["sort_by"] = "{} {}".format(sort_by, sort_order)

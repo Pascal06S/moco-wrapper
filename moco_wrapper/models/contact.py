@@ -278,6 +278,8 @@ class Contact(MWRAPBase):
         tags: list = None,
         term: str = None,
         phone: str = None,
+        ids: list = None,
+        updated_after: datetime.date = None,
         sort_by: str = None,
         sort_order: str = 'asc',
         page: int = 1
@@ -289,6 +291,8 @@ class Contact(MWRAPBase):
         :param term: Full text search
             (fields that are searched are name, firstname, work_email and company) (default ``None``)
         :param phone: Reverse lookup for work_phone or mobile_phone (default ``None``)
+        :param ids: List of IDs to filter (default ``None``)
+        :param updated_after: Only items updated after this ISO8601 formatted date (default ``None``)
         :param sort_by: Field to the results by (default ``None``)
         :param sort_order: asc or desc (default ``"asc"``)
         :param page: Page number (default ``1``)
@@ -296,6 +300,8 @@ class Contact(MWRAPBase):
         :type tags: list
         :type term: str
         :type phone: str
+        :type ids: list
+        :type updated_after: datetime.date, str
         :type sort_by: str
         :type sort_order: str
         :type page: int
@@ -312,6 +318,9 @@ class Contact(MWRAPBase):
         ):
             if value is not None:
                 params[key] = value
+
+        global_params = self._handle_global_filters(ids, updated_after)
+        params.update(global_params)
 
         if sort_by is not None:
             params["sort_by"] = "{} {}".format(sort_by, sort_order)

@@ -248,6 +248,8 @@ class Deal(MWRAPBase):
         self,
         status: str = None,
         tags: list = None,
+        ids: list = None,
+        updated_after: datetime.date = None,
         sort_by: str = None,
         sort_order: str = 'asc',
         page: int = 1
@@ -257,12 +259,16 @@ class Deal(MWRAPBase):
 
         :param status: State of deal (default ``None``)
         :param tags: Array of tags (default ``None``)
+        :param ids: List of IDs to filter (default ``None``)
+        :param updated_after: Only items updated after this ISO8601 formatted date (default ``None``)
         :param sort_by: Field to order results by (default ``None``)
         :param sort_order: asc or desc (default ``"asc"``)
         :param page: Page number (default ``1``)
 
         :type status: :class:`.DealStatus`, str
         :type tags: list
+        :type ids: list
+        :type updated_after: datetime.date, str
         :type sort_by: str
         :type sort_order: str
         :type page: int
@@ -278,6 +284,9 @@ class Deal(MWRAPBase):
         ):
             if value is not None:
                 params[key] = value
+
+        global_params = self._handle_global_filters(ids, updated_after)
+        params.update(global_params)
 
         if sort_by is not None:
             params["sort_by"] = "{} {}".format(sort_by, sort_order)

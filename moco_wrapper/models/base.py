@@ -26,6 +26,39 @@ class MWRAPBase(object):
             date_to_convert.day
         ).isoformat()
 
+
+    def _handle_global_filters(self, ids: List[int | str], updated_after: datetime.datetime | str) -> dict:
+        """
+        Handles global filters for models
+
+        :param ids: List of IDs to filter
+        :param updated_after: Only items updated after this date
+
+        :type ids: list
+        :type updated_after: datetime.datetime, str
+
+        :returns: Dictionary of parameters to add to request
+        :rtype: dict
+        """
+        params = {}
+
+        if ids is not None:
+            params["ids"] = ",".join([str(i) for i in ids])
+
+        if updated_after is None:
+            return params
+
+        if isinstance(updated_after, datetime.date):
+            if not isinstance(updated_after, datetime.datetime):
+                updated_after = datetime.combine(updated_after, datetime.time.min)
+
+            params["updated_after"] = updated_after.astimezone().isoformat(timespec="seconds")
+        else:
+            params["updated_after"] = updated_after
+
+        return params
+
+
     @staticmethod
     def endpoints() -> List[Endpoint]:
         """

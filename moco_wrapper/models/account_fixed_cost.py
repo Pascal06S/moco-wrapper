@@ -1,3 +1,4 @@
+import datetime
 from typing import List
 
 from moco_wrapper.util.endpoint import Endpoint
@@ -46,6 +47,8 @@ class AccountFixedCost(MWRAPBase):
     def getlist(
         self,
         year: int = None,
+        ids: list = None,
+        updated_after: datetime.date = None,
         sort_by: str = None,
         sort_order: str = 'asc',
         page: int = 1,
@@ -54,11 +57,15 @@ class AccountFixedCost(MWRAPBase):
         Retrieve a list of fixed costs
 
         :param year: The year to retrieve the fixed costs for (default ``None``)
+        :param ids: List of IDs to filter (default ``None``)
+        :param updated_after: Only items updated after this ISO8601 formatted date (default ``None``)
         :param sort_by: Field to the results by (default ``None``)
         :param sort_order: asc or desc (default ``"asc"``)
         :param page: Page number (default ``1``)
 
         :type year: int
+        :type ids: list
+        :type updated_after: datetime.date, str
         :type sort_by: str
         :type sort_order: str
         :type page: str
@@ -75,6 +82,9 @@ class AccountFixedCost(MWRAPBase):
         ):
             if value is not None:
                 params[key] = value
+
+        global_params = self._handle_global_filters(ids, updated_after)
+        params.update(global_params)
 
         if sort_by is not None:
             params["sort_by"] = "{} {}".format(sort_by, sort_order)

@@ -1,3 +1,4 @@
+import datetime
 from typing import List
 
 from moco_wrapper.util.endpoint import Endpoint
@@ -240,6 +241,8 @@ class Comment(MWRAPBase):
         commentable_id: int = None,
         user_id: int = None,
         manual: bool = None,
+        ids: list = None,
+        updated_after: datetime.date = None,
         sort_by: str = None,
         sort_order: str = 'asc',
         page: int = 1
@@ -251,6 +254,8 @@ class Comment(MWRAPBase):
         :param commentable_id: Id of the object the comment belongs to (default ``None``)
         :param user_id: User id of the creator (default ``None``)
         :param manual: If the comment was user-created of generated (default ``None``)
+        :param ids: List of IDs to filter (default ``None``)
+        :param updated_after: Only items updated after this ISO8601 formatted date (default ``None``)
         :param sort_by: Field to sort the results by (default ``None``)
         :param sort_order: asc or desc (default ``"asc"``)
         :param page: Page number (default ``1``)
@@ -259,6 +264,8 @@ class Comment(MWRAPBase):
         :type commentable_id: int
         :type user_id: int
         :type manual: bool
+        :type ids: list
+        :type updated_after: datetime.date, str
         :type sort_by: str
         :type sort_order: str
         :type page: int
@@ -276,6 +283,9 @@ class Comment(MWRAPBase):
         ):
             if value is not None:
                 params[key] = value
+
+        global_params = self._handle_global_filters(ids, updated_after)
+        params.update(global_params)
 
         if sort_by is not None:
             params["sort_by"] = "{} {}".format(sort_by, sort_order)

@@ -100,6 +100,8 @@ class Schedule(MWRAPBase):
         to_date: datetime.date = None,
         user_id: int = None,
         absence_code: ScheduleAbsenceCode = None,
+        ids: list = None,
+        updated_after: datetime.date = None,
         sort_by: str = None,
         sort_order: str = 'asc',
         page: int = 1
@@ -111,6 +113,8 @@ class Schedule(MWRAPBase):
         :param to_date: End date (default ``None``)
         :param user_id: user id the planned entries are belonging to (default ``None``)
         :param absence_code: Type of absence (default ``None``)
+        :param ids: List of IDs to filter (default ``None``)
+        :param updated_after: Only items updated after this ISO8601 formatted date (default ``None``)
         :param sort_by: Field to sort the results by (default ``None``)
         :param sort_order: asc or desc (default ``"asc"``)
         :param page: Page number (default ``1``)
@@ -119,6 +123,8 @@ class Schedule(MWRAPBase):
         :type to_date: datetime.date, str
         :type user_id: int
         :type absence_code: :class:`.ScheduleAbsenceCode`, int
+        :type ids: list
+        :type updated_after: datetime.date, str
         :type sort_by: str
         :type sort_order: str
         :type page: int
@@ -132,6 +138,8 @@ class Schedule(MWRAPBase):
             ("to", to_date),
             ("user_id", user_id),
             ("absence_code", absence_code),
+            ("ids", ids),
+            ("updated_after", updated_after),
             ("page", page),
         ):
             if value is not None:
@@ -139,6 +147,9 @@ class Schedule(MWRAPBase):
                     params[key] = self._convert_date_to_iso(value)
                 else:
                     params[key] = value
+
+        global_params = self._handle_global_filters(ids, updated_after)
+        params.update(global_params)
 
         if sort_by is not None:
             params["sort_by"] = "{} {}".format(sort_by, sort_order)
